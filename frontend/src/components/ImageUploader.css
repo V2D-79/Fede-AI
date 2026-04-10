@@ -1,0 +1,105 @@
+.image-uploader {
+  width: 100%;
+}
+
+.image-uploader__dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  border: 2px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-in-out);
+}
+
+.image-uploader__dropzone:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.image-uploader__dropzone--active {
+  border-color: var(--color-primary);
+  background: rgba(108, 92, 231, 0.15);
+  box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+}
+
+.image-uploader__icon {
+  color: var(--text-muted);
+  transition: color var(--duration-fast);
+}
+
+.image-uploader__dropzone:hover .image-uploader__icon,
+.image-uploader__dropzone--active .image-uploader__icon {
+  color: var(--color-primary);
+}
+
+.image-uploader__text {
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+}
+
+.image-uploader__subtext {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.image-uploader__browse {
+  color: var(--color-primary-light);
+  text-decoration: underline;
+}
+
+.image-uploader__formats {
+  font-size: var(--text-xs);
+  color: var(--text-disabled);
+  margin-top: var(--space-2);
+}
+
+.image-uploader__preview {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+}
+
+.image-uploader__image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: var(--bg-input);
+}
+
+.image-uploader__clear {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.image-uploader__clear:hover {
+  background: var(--color-danger);
+}
+
+.image-uploader__input {
+  display: none;
+}
+
+.image-uploader__error {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}

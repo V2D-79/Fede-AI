@@ -1,0 +1,13 @@
+# Service Account Key — DO NOT COMMIT
+serviceAccountKey.json
+*.json.bak
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/

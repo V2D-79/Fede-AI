@@ -1,0 +1,121 @@
+"""PDF report generation using ReportLab."""
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+import io
+import logging
+
+logger = logging.getLogger(__name__)
+
+# FEDE Brand Colors
+PURPLE = colors.HexColor("#6C5CE7")
+TEAL = colors.HexColor("#00CEC9")
+RED = colors.HexColor("#FF6B6B")
+GREEN = colors.HexColor("#00B894")
+AMBER = colors.HexColor("#FDCB6E")
+DARK = colors.HexColor("#0A0A1A")
+CARD = colors.HexColor("#1A1A3E")
+TEXT = colors.HexColor("#EAEAFF")
+MUTED = colors.HexColor("#9999CC")
+
+
+def get_verdict_color(verdict: str):
+    if verdict == "FAKE":
+        return RED
+    elif verdict == "REAL":
+        return GREEN
+    return AMBER
+
+
+def create_pdf_report(analysis: dict, report_type: str = "full") -> bytes:
+    """Generate a styled PDF report."""
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm)
+
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name="FTitle", fontSize=22, textColor=PURPLE, fontName="Helvetica-Bold", spaceAfter=6))
+    styles.add(ParagraphStyle(name="FSubtitle", fontSize=10, textColor=MUTED, spaceAfter=20))
+    styles.add(ParagraphStyle(name="FHeading", fontSize=14, textColor=TEXT, fontName="Helvetica-Bold", spaceAfter=10, spaceBefore=20))
+    styles.add(ParagraphStyle(name="FBody", fontSize=10, textColor=MUTED, leading=14, spaceAfter=6))
+    styles.add(ParagraphStyle(name="FVerdict", fontSize=28, textColor=colors.white, fontName="Helvetica-Bold", alignment=1))
+
+    elements = []
+
+    # Header
+    elements.append(Paragraph("FEDE", styles["FTitle"]))
+    elements.append(Paragraph("Fake Evidence Detection Engine — Analysis Report", styles["FSubtitle"]))
+    elements.append(Spacer(1, 10))
+
+    verdict = analysis.get("verdict", "UNCERTAIN")
+    confidence = analysis.get("confidence", 0)
+
+    if report_type in ("analysis", "full"):
+        # Verdict
+        verdict_color = get_verdict_color(verdict)
+        verdict_data = [[Paragraph(f"{verdict} — {confidence}% Confidence", styles["FVerdict"])]]
+        verdict_table = Table(verdict_data, colWidths=[170 * mm])
+        verdict_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), verdict_color),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+            ("TOPPADDING", (0, 0), (-1, -1), 15),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 15),
+        ]))
+        elements.append(verdict_table)
+        elements.append(Spacer(1, 20))
+
+        # Reasoning
+        elements.append(Paragraph("AI Analysis", styles["FHeading"]))
+        reasoning = analysis.get("reasoning", "No reasoning provided.")
+        elements.append(Paragraph(reasoning, styles["FBody"]))
+
+        # Input content
+        if analysis.get("input_content"):
+            elements.append(Paragraph("Analyzed Content", styles["FHeading"]))
+            elements.append(Paragraph(f'"{analysis["input_content"]}"', styles["FBody"]))
+
+    if report_type in ("sources", "full"):
+        # Sources
+        sources = analysis.get("sources", [])
+        elements.append(Paragraph(f"Sources ({len(sources)})", styles["FHeading"]))
+
+        if sources:
+            source_data = [["#", "Source", "URL", "Snippet"]]
+            for i, s in enumerate(sources[:15], 1):
+                source_data.append([
+                    str(i),
+                    s.get("source_name", s.get("name", "Unknown")),
+                    s.get("source_url", s.get("url", ""))[:40] + "...",
+                    (s.get("content_snippet", s.get("snippet", "")))[:80] + "...",
+                ])
+
+            source_table = Table(source_data, colWidths=[10 * mm, 30 * mm, 50 * mm, 80 * mm])
+            source_table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), PURPLE),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (0, 1), (-1, -1), MUTED),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#2A2A5E")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [DARK, CARD]),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(source_table)
+        else:
+            elements.append(Paragraph("No sources found for this analysis.", styles["FBody"]))
+
+    # Footer
+    elements.append(Spacer(1, 30))
+    from datetime import datetime
+    elements.append(Paragraph(
+        f"Generated by FEDE — {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+        ParagraphStyle(name="FFooter", fontSize=8, textColor=MUTED, alignment=1),
+    ))
+
+    doc.build(elements)
+    return buffer.getvalue()

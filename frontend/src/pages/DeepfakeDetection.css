@@ -1,0 +1,13 @@
+.deepfake-page { padding-top: calc(var(--navbar-height) + var(--space-12)); padding-bottom: var(--space-16); min-height: 100vh; }
+.deepfake-page__header { text-align: center; margin-bottom: var(--space-10); }
+.deepfake-page__title { font-size: var(--text-4xl); font-weight: var(--font-extrabold); margin-bottom: var(--space-3); background: linear-gradient(135deg, var(--text-primary), var(--color-primary-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.deepfake-page__subtitle { font-size: var(--text-lg); color: var(--text-secondary); }
+.deepfake-page__action { display: flex; justify-content: center; margin: var(--space-8) 0; }
+.deepfake-progress { margin-bottom: var(--space-6); text-align: center; }
+.deepfake-progress__bar { height: 6px; background: var(--bg-card); border-radius: var(--radius-full); overflow: hidden; margin-bottom: var(--space-2); }
+.deepfake-progress__fill { height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); border-radius: var(--radius-full); transition: width 0.3s ease; }
+.deepfake-progress__label { font-size: var(--text-sm); color: var(--text-muted); }
+.deepfake-result { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-8); }
+.deepfake-result__verdict { display: flex; align-items: center; justify-content: center; gap: var(--space-10); padding: var(--space-8); background: var(--bg-card); border-radius: var(--radius-2xl); border: 1px solid var(--border-default); flex-wrap: wrap; }
+.deepfake-result__actions { display: flex; justify-content: center; }
+@media (max-width: 768px) { .deepfake-result__verdict { flex-direction: column; padding: var(--space-6); } }

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+beautifulsoup4
+requests
+python-dotenv
+firebase-admin
+openai
+google-generativeai
+Pillow
+reportlab
+python-multipart
+pydantic
+pydantic-settings

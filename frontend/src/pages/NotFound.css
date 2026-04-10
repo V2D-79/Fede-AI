@@ -1,0 +1,6 @@
+.notfound-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-6); }
+.notfound-content { text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.notfound-code { font-size: 8rem; font-weight: var(--font-extrabold); line-height: 1; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.notfound-shield { font-size: 4rem; animation: float 3s ease-in-out infinite; }
+.notfound-content h1 { font-size: var(--text-3xl); font-weight: var(--font-bold); }
+.notfound-content p { color: var(--text-muted); font-size: var(--text-lg); max-width: 400px; }
